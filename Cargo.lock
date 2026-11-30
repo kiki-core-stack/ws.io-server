@@ -1145,26 +1145,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
 
 [[package]]
-name = "is_empty"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "10889632e98e3d8c1209617cf0bc8c9f40f036ee5808cd2699d2b8b77e92849e"
-dependencies = [
- "is_empty_derive",
-]
-
-[[package]]
-name = "is_empty_derive"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8903009eceffe882e7cb6adadd29001f4f0e46f67616247f40841a5604f1610"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 1.0.109",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1243,10 +1223,12 @@ dependencies = [
 [[package]]
 name = "kiki-core-stack-pack"
 version = "0.0.0"
-source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=e628133affebce5d1d071af091acddf50e0a9aa8#e628133affebce5d1d071af091acddf50e0a9aa8"
+source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=a109584c9b764f20c65d429191b72887b75c6e89#a109584c9b764f20c65d429191b72887b75c6e89"
 dependencies = [
  "anyhow",
+ "redis",
  "reqwest",
+ "rmp-serde",
  "serde",
  "serde_json",
 ]
@@ -1261,12 +1243,10 @@ dependencies = [
  "dotenvy",
  "http",
  "ipnet",
- "is_empty",
  "kiki-core-stack-pack",
  "kikiutils",
  "mongodb",
  "redis",
- "rmp-serde",
  "serde",
  "subtle",
  "tokio",
@@ -2454,17 +2434,6 @@ name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
-
-[[package]]
-name = "syn"
-version = "1.0.109"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
-dependencies = [
- "proc-macro2",
- "quote",
- "unicode-ident",
-]
 
 [[package]]
 name = "syn"
