@@ -5,7 +5,6 @@ use std::{
 
 use anyhow::{
     Context,
-    Result,
     anyhow,
 };
 use mongodb::{
@@ -18,11 +17,11 @@ static DB: OnceLock<Database> = OnceLock::new();
 
 // Functions
 #[expect(dead_code, reason = "base infrastructure for downstream services")]
-pub(crate) fn get_db() -> Result<&'static Database> {
+pub(crate) fn get_db() -> anyhow::Result<&'static Database> {
     DB.get().ok_or_else(|| anyhow!("mongodb database is not initialized"))
 }
 
-pub(crate) async fn init_mongodb() -> Result<()> {
+pub(crate) async fn init_mongodb() -> anyhow::Result<()> {
     let uri = env::var("MONGODB_URI").context("MONGODB_URI environment variable is not set")?;
     let client = Client::with_uri_str(uri)
         .await

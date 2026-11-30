@@ -4,7 +4,6 @@ use std::{
     sync::LazyLock,
 };
 
-use anyhow::Result;
 use cookie::{
     Cookie,
     prefix::{
@@ -41,7 +40,7 @@ static TRUSTED_PROXIES: LazyLock<Vec<IpNet>> = LazyLock::new(|| {
 pub(crate) fn extract_host_cookie_from_request_headers(headers: &HeaderMap, cookie_name: &str) -> Option<String> {
     let cookie_str = headers.get("cookie")?.to_str().ok()?;
     Cookie::split_parse_encoded(cookie_str)
-        .filter_map(Result::ok)
+        .filter_map(anyhow::Result::ok)
         .find(|cookie| cookie.name().strip_prefix(Host::PREFIX) == Some(cookie_name))
         .map(|cookie| cookie.value().to_owned())
 }

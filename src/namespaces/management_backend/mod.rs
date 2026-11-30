@@ -3,7 +3,6 @@ use std::sync::{
     LazyLock,
 };
 
-use anyhow::Result;
 use kcs_project_pack::constants::ws_io_event_names;
 use wsio_server::{
     connection::WsIoServerConnection,
@@ -23,7 +22,6 @@ use crate::{
 
 // Constants/Statics
 pub(crate) static MANAGEMENT_BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyLock::new(|| {
-    #[allow(clippy::unwrap_used)]
     WS_IO_SERVER
         .new_namespace_builder("/management-backend")
         .on_connect(on_connect)
@@ -32,11 +30,11 @@ pub(crate) static MANAGEMENT_BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyL
             authorize_service_connection(connection, auth_key, InternalService::ManagementBackend)
         })
         .register()
-        .unwrap()
+        .expect("failed to register the /management-backend namespace")
 });
 
 // Functions
-async fn on_connect(connection: Arc<WsIoServerConnection>) -> Result<()> {
+async fn on_connect(connection: Arc<WsIoServerConnection>) -> anyhow::Result<()> {
     tracing::debug!(namespace = "management-backend", connection_id = %connection.id(), "connected");
 
     // Register events
@@ -48,6 +46,6 @@ async fn on_connect(connection: Arc<WsIoServerConnection>) -> Result<()> {
     Ok(())
 }
 
-async fn on_ready(_: Arc<WsIoServerConnection>) -> Result<()> {
+async fn on_ready(_: Arc<WsIoServerConnection>) -> anyhow::Result<()> {
     Ok(())
 }

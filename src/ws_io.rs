@@ -8,10 +8,8 @@ use wsio_server::{
 use crate::namespaces;
 
 // Constants/Statics
-pub(crate) static WS_IO_SERVER: LazyLock<WsIoServer> = LazyLock::new(|| {
-    #[allow(clippy::unwrap_used)]
-    WsIoServer::builder().build().unwrap()
-});
+pub(crate) static WS_IO_SERVER: LazyLock<WsIoServer> =
+    LazyLock::new(|| WsIoServer::builder().build().expect("failed to build the ws.io server"));
 
 // Functions
 pub(crate) fn init_ws_io_and_get_tower_layer() -> WsIoServerLayer {

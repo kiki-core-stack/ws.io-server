@@ -6,10 +6,7 @@ use std::{
     },
 };
 
-use anyhow::{
-    Context,
-    Result,
-};
+use anyhow::Context;
 use kcs_project_pack::{
     api::client::{
         ApiClient,
@@ -44,7 +41,7 @@ impl AuthRealm {
     // Private methods
 
     /// Client of the backend that owns the realm's sessions.
-    fn api_client(self) -> Result<&'static ApiClient> {
+    fn api_client(self) -> anyhow::Result<&'static ApiClient> {
         match self {
             Self::Admin => MANAGEMENT_BACKEND_API_CLIENT
                 .get()
@@ -116,7 +113,7 @@ pub(super) async fn validate_auth_session(
     realm: AuthRealm,
     token: &str,
     ip: &str,
-) -> Result<Option<ValidatedAuthSession>> {
+) -> anyhow::Result<Option<ValidatedAuthSession>> {
     match realm
         .api_client()?
         .post(

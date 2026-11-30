@@ -6,10 +6,7 @@ use std::{
     },
 };
 
-use anyhow::{
-    Result,
-    bail,
-};
+use anyhow::bail;
 use subtle::ConstantTimeEq;
 use wsio_server::connection::WsIoServerConnection;
 
@@ -57,7 +54,7 @@ pub(crate) async fn authorize_service_connection(
     connection: Arc<WsIoServerConnection>,
     auth_key: Option<String>,
     service: InternalService,
-) -> Result<()> {
+) -> anyhow::Result<()> {
     if auth_key.is_some_and(|auth_key| bool::from(auth_key.as_bytes().ct_eq(service.auth_key().as_bytes()))) {
         return Ok(());
     }

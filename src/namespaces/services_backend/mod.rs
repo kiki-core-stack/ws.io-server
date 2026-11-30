@@ -3,7 +3,6 @@ use std::sync::{
     LazyLock,
 };
 
-use anyhow::Result;
 use wsio_server::{
     connection::WsIoServerConnection,
     namespace::WsIoServerNamespace,
@@ -19,7 +18,6 @@ use crate::{
 
 // Constants/Statics
 pub(crate) static SERVICES_BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyLock::new(|| {
-    #[allow(clippy::unwrap_used)]
     WS_IO_SERVER
         .new_namespace_builder("/services-backend")
         .on_connect(on_connect)
@@ -27,11 +25,11 @@ pub(crate) static SERVICES_BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyLoc
             authorize_service_connection(connection, auth_key, InternalService::ServicesBackend)
         })
         .register()
-        .unwrap()
+        .expect("failed to register the /services-backend namespace")
 });
 
 // Functions
-async fn on_connect(connection: Arc<WsIoServerConnection>) -> Result<()> {
+async fn on_connect(connection: Arc<WsIoServerConnection>) -> anyhow::Result<()> {
     tracing::debug!(namespace = "services-backend", connection_id = %connection.id(), "connected");
     Ok(())
 }

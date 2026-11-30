@@ -5,7 +5,6 @@ use std::{
 
 use anyhow::{
     Context,
-    Result,
     bail,
 };
 use mongodb::bson::oid::ObjectId;
@@ -50,7 +49,7 @@ pub(crate) struct AuthenticatedFrontendSession {
 pub(crate) async fn authenticate_frontend_connection(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
-) -> Result<Option<AuthenticatedFrontendSession>> {
+) -> anyhow::Result<Option<AuthenticatedFrontendSession>> {
     let origin = connection
         .headers()
         .get("origin")
@@ -110,7 +109,7 @@ pub(crate) fn extract_authenticated_frontend_session_from_connection(
 pub(crate) async fn handle_auth_sessions_revoked(
     _: Arc<WsIoServerConnection>,
     data: Arc<AuthSessionsRevokedData>,
-) -> Result<()> {
+) -> anyhow::Result<()> {
     let AuthSessionsRevokedData(realm, principal_id, session_ids) = data.as_ref();
     if session_ids.is_empty() {
         return Ok(());
@@ -151,7 +150,7 @@ pub(crate) async fn handle_auth_sessions_revoked(
 pub(crate) async fn require_authenticated_frontend_connection(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
-) -> Result<()> {
+) -> anyhow::Result<()> {
     let Some(session) = authenticate_frontend_connection(connection, realm).await? else {
         connection.disconnect().await;
         bail!("unauthorized");
@@ -166,7 +165,7 @@ pub(crate) async fn require_authenticated_frontend_connection(
 pub(crate) fn start_authenticated_frontend_session(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
-) -> Result<()> {
+) -> anyhow::Result<()> {
     let session = extract_authenticated_frontend_session_from_connection(connection)
         .context("auth session extension is missing")?;
 

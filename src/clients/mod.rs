@@ -1,7 +1,4 @@
-use anyhow::{
-    Context,
-    Result,
-};
+use anyhow::Context;
 
 pub(crate) mod apis;
 pub(crate) mod mongodb;
@@ -13,7 +10,7 @@ use self::{
     redis::init_redis,
 };
 
-pub(crate) async fn init_clients() -> Result<()> {
+pub(crate) async fn init_clients() -> anyhow::Result<()> {
     init_apis().context("failed to initialize API clients")?;
     init_mongodb().await.context("failed to initialize mongodb")?;
     init_redis().await.context("failed to initialize redis")?;
