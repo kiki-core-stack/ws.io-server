@@ -1,12 +1,10 @@
 use std::{
     env,
-    sync::LazyLock,
+    process,
+    time::Duration,
 };
 
-use anyhow::{
-    Context,
-    Result,
-};
+use anyhow::Context;
 use axum::{
     Router,
     serve,
@@ -18,14 +16,12 @@ use kikiutils::{
         init_logger,
         options::LoggerInitOptions,
     },
-    signal::wait_for_shutdown_signal,
-    task::manager::TaskManager,
+    task::manager::{
+        ShutdownOutcome,
+        TaskManager,
+    },
 };
-use tokio::{
-    net::TcpListener,
-    select,
-};
-use tokio_util::sync::CancellationToken;
+use tokio::net::TcpListener;
 
 mod clients;
 mod collections;
@@ -47,76 +43,61 @@ use self::{
 };
 
 // Constants/Statics
-static APP_SHUTDOWN_TOKEN: LazyLock<CancellationToken> = LazyLock::new(CancellationToken::new);
-static APP_TASK_MANAGER: LazyLock<TaskManager> = LazyLock::new(TaskManager::new);
-
 #[global_allocator]
 static GLOBAL: GlobalAllocator = GlobalAllocator;
 
-// Functions
-fn shutdown() {
-    APP_SHUTDOWN_TOKEN.cancel();
-}
-
-async fn start_server(cancel_token: CancellationToken) -> Result<()> {
-    let server_host = env::var("SERVER_HOST").unwrap_or("127.0.0.1".to_owned());
-    let server_port = env::var("SERVER_PORT")
-        .ok()
-        .and_then(|v| v.parse::<u16>().ok())
-        .unwrap_or(8080);
-
-    let server_addr = format!("{server_host}:{server_port}");
-    let app = Router::new().layer(init_ws_io_and_get_tower_layer());
-    let listener = TcpListener::bind((server_host, server_port)).await?;
-
-    tracing::info!(component = "server", addr = %server_addr, "listening");
-
-    serve(listener, app)
-        .with_graceful_shutdown(async move { cancel_token.cancelled().await })
-        .await?;
-
-    tracing::info!(component = "server", "stopped");
-    Ok(())
-}
-
 // Main
 #[tokio::main]
-async fn main() -> Result<()> {
-    // 開發時載入環境變數檔；正式環境由容器的環境變數提供
+async fn main() -> anyhow::Result<()> {
+    // Load the env file in development; production gets its variables from the container
     if cfg!(debug_assertions) {
         from_filename("./.env.development.local").context("failed to load development environment file")?;
     }
 
-    // 初始化 logger
-    let _logger_guard = init_logger(LoggerInitOptions::from_env()?).context("failed to initialize logger")?;
+    // Drop the guard before `exit` so the queued logs are flushed
+    let logger_guard = init_logger(LoggerInitOptions::from_env()?).context("failed to initialize logger")?;
     tracing::info!(component = "env", "loaded");
 
-    // 載入 auth 設定，缺少時直接中止
+    // Load the auth settings; panics when any is missing
     init_auth_origins();
     init_service_auth_keys();
 
-    // 初始化 API、MongoDB、Redis 的連線
+    // Connect to the APIs, MongoDB and Redis
     init_clients().await?;
 
-    // 啟動伺服器並註冊關閉流程
-    APP_TASK_MANAGER.spawn_with_token(start_server);
-    APP_TASK_MANAGER.spawn(async {
-        select! {
-            () = APP_SHUTDOWN_TOKEN.cancelled() => {},
-            _ = wait_for_shutdown_signal() => tracing::info!(component = "shutdown", "signal received"),
-        }
+    let server_host = env::var("SERVER_HOST").context("SERVER_HOST is not set")?;
+    let server_port_value = env::var("SERVER_PORT").context("SERVER_PORT is not set")?;
+    let server_port = server_port_value
+        .parse::<u16>()
+        .with_context(|| format!("invalid SERVER_PORT: {server_port_value}"))?;
 
-        shutdown();
+    let listener = TcpListener::bind((server_host.as_str(), server_port))
+        .await
+        .with_context(|| format!("failed to bind {server_host}:{server_port}"))?;
+
+    tracing::info!(component = "server", addr = %listener.local_addr()?, "listening");
+
+    // The server ending for any reason cancels the whole manager; on shutdown, close the ws.io connections before
+    // stopping accepting
+    let tasks = TaskManager::new();
+    let server = tasks.spawn_critical(async move |token| {
+        serve(listener, Router::new().layer(init_ws_io_and_get_tower_layer()))
+            .with_graceful_shutdown(async move {
+                token.cancelled().await;
+                WS_IO_SERVER.shutdown().await;
+            })
+            .await
     });
 
-    // 等待關閉訊號
-    APP_SHUTDOWN_TOKEN.cancelled().await;
-    tracing::info!(component = "shutdown", "starting");
+    // Keep the grace period below the container's stop timeout (10 seconds by default in Docker)
+    let outcome = tasks.shutdown_on_signal(Duration::from_secs(5)).await?;
+    if !matches!(outcome, ShutdownOutcome::Completed) {
+        tracing::warn!(component = "shutdown", ?outcome, "shutdown did not complete");
+        drop(logger_guard);
+        process::exit(130);
+    }
 
-    // 關閉連線並等待背景工作結束
-    WS_IO_SERVER.shutdown().await;
-    APP_TASK_MANAGER.cancel_and_join_existing().await;
-
+    server.await??;
     tracing::info!(component = "shutdown", "complete");
     Ok(())
 }
