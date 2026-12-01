@@ -1,12 +1,10 @@
-use std::{
-    env,
-    sync::OnceLock,
-};
+use std::sync::OnceLock;
 
 use anyhow::{
     Context,
     anyhow,
 };
+use kikiutils::env;
 use redis::{
     Client,
     aio::ConnectionManager,
@@ -25,7 +23,7 @@ pub(crate) fn get_redis() -> anyhow::Result<ConnectionManager> {
 }
 
 pub(crate) async fn init_redis() -> anyhow::Result<()> {
-    let url = env::var("REDIS_URL").context("REDIS_URL environment variable is not set")?;
+    let url = env::required("REDIS_URL")?;
     let redis_client = Client::open(url).context("failed to create redis client")?;
     let connection_manager = redis_client
         .get_connection_manager()

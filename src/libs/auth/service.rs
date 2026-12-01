@@ -1,12 +1,10 @@
-use std::{
-    env,
-    sync::{
-        Arc,
-        LazyLock,
-    },
+use std::sync::{
+    Arc,
+    LazyLock,
 };
 
 use anyhow::bail;
+use kikiutils::env;
 use subtle::ConstantTimeEq;
 use wsio_server::connection::WsIoServerConnection;
 
@@ -72,5 +70,7 @@ pub(crate) fn init_service_auth_keys() {
 }
 
 fn load_auth_key(env_name: &str) -> String {
-    env::var(env_name).unwrap_or_else(|_| panic!("{env_name} is not set"))
+    let auth_key = env::required(env_name).unwrap_or_else(|error| panic!("{error}"));
+    assert!(auth_key.len() >= 32, "{env_name} must be at least 32 bytes");
+    auth_key
 }

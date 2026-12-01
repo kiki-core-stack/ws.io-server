@@ -1,9 +1,6 @@
-use std::{
-    env,
-    sync::{
-        Arc,
-        LazyLock,
-    },
+use std::sync::{
+    Arc,
+    LazyLock,
 };
 
 use anyhow::Context;
@@ -14,6 +11,7 @@ use kcs_project_pack::{
     },
     constants::ws_io_event_names,
 };
+use kikiutils::env;
 use serde::{
     Deserialize,
     Serialize,
@@ -104,7 +102,7 @@ pub(crate) fn init_auth_origins() {
 }
 
 fn load_auth_origin(env_name: &str) -> String {
-    env::var(env_name).unwrap_or_else(|_| panic!("{env_name} is not set"))
+    env::required(env_name).unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// `None` means the backend rejected the session (any 4xx); other failures are

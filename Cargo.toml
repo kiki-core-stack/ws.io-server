@@ -161,7 +161,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 subtle = "2.6.1"
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 tracing = "0.1.44"
-wsio-server = { version = "0.17.0", features = ["connection-extensions", "packet-transformer-zstd"] }
+wsio-server = { version = "0.17.0", features = ["connection-extensions"] }
 
 # -----------------------------------------------------------------------------
 # OS / family-specific dependencies

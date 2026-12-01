@@ -1,12 +1,10 @@
-use std::{
-    env,
-    sync::OnceLock,
-};
+use std::sync::OnceLock;
 
 use anyhow::{
     Context,
     anyhow,
 };
+use kikiutils::env;
 use mongodb::{
     Client,
     Database,
@@ -22,7 +20,7 @@ pub(crate) fn get_db() -> anyhow::Result<&'static Database> {
 }
 
 pub(crate) async fn init_mongodb() -> anyhow::Result<()> {
-    let uri = env::var("MONGODB_URI").context("MONGODB_URI environment variable is not set")?;
+    let uri = env::required("MONGODB_URI")?;
     let client = Client::with_uri_str(uri)
         .await
         .context("failed to connect to mongodb")?;

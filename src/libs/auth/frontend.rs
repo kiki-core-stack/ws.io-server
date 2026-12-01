@@ -132,17 +132,7 @@ pub(crate) async fn handle_auth_sessions_revoked(
         );
     }
 
-    if let Err(error) = broadcast_operator.disconnect().await {
-        tracing::warn!(
-            component = "auth",
-            event = "auth_sessions_revoked",
-            realm = realm.as_str(),
-            principal_id = %principal_id,
-            error = %error,
-            "failed to disconnect revoked sessions"
-        );
-    }
-
+    broadcast_operator.disconnect().await;
     Ok(())
 }
 

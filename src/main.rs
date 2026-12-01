@@ -1,8 +1,4 @@
-use std::{
-    env,
-    process,
-    time::Duration,
-};
+use std::time::Duration;
 
 use anyhow::Context;
 use axum::{
@@ -11,15 +7,13 @@ use axum::{
 };
 use dotenvy::from_filename;
 use kikiutils::{
+    env,
     global_allocator::GlobalAllocator,
     logger::{
         init_logger,
         options::LoggerInitOptions,
     },
-    task::manager::{
-        ShutdownOutcome,
-        TaskManager,
-    },
+    task::manager::TaskManager,
 };
 use tokio::net::TcpListener;
 
@@ -54,7 +48,7 @@ async fn main() -> anyhow::Result<()> {
         from_filename("./.env.development.local").context("failed to load development environment file")?;
     }
 
-    // Drop the guard before `exit` so the queued logs are flushed
+    // Keep the guard alive until shutdown finishes so the queued logs are flushed
     let logger_guard = init_logger(LoggerInitOptions::from_env()?).context("failed to initialize logger")?;
     tracing::info!(component = "env", "loaded");
 
@@ -65,11 +59,8 @@ async fn main() -> anyhow::Result<()> {
     // Connect to the APIs, MongoDB and Redis
     init_clients().await?;
 
-    let server_host = env::var("SERVER_HOST").context("SERVER_HOST is not set")?;
-    let server_port_value = env::var("SERVER_PORT").context("SERVER_PORT is not set")?;
-    let server_port = server_port_value
-        .parse::<u16>()
-        .with_context(|| format!("invalid SERVER_PORT: {server_port_value}"))?;
+    let server_host = env::required("SERVER_HOST")?;
+    let server_port: u16 = env::required_parse("SERVER_PORT")?;
 
     let listener = TcpListener::bind((server_host.as_str(), server_port))
         .await
@@ -90,12 +81,9 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // Keep the grace period below the container's stop timeout (10 seconds by default in Docker)
-    let outcome = tasks.shutdown_on_signal(Duration::from_secs(5)).await?;
-    if !matches!(outcome, ShutdownOutcome::Completed) {
-        tracing::warn!(component = "shutdown", ?outcome, "shutdown did not complete");
-        drop(logger_guard);
-        process::exit(130);
-    }
+    tasks
+        .shutdown_on_signal_or_exit(Duration::from_secs(5), &logger_guard)
+        .await?;
 
     server.await??;
     tracing::info!(component = "shutdown", "complete");

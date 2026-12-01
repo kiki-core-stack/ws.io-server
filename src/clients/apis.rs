@@ -1,7 +1,4 @@
-use std::{
-    env,
-    sync::OnceLock,
-};
+use std::sync::OnceLock;
 
 use anyhow::{
     Context,
@@ -13,17 +10,15 @@ use http::{
     HeaderValue,
 };
 use kcs_project_pack::api::client::ApiClient;
+use kikiutils::env;
 
 // Constants/Statics
 pub(crate) static MANAGEMENT_BACKEND_API_CLIENT: OnceLock<ApiClient> = OnceLock::new();
 
 // Functions
 fn create_api_client(base_url_env_name: &str, introspection_token_env_name: &str) -> anyhow::Result<ApiClient> {
-    let base_url =
-        env::var(base_url_env_name).with_context(|| format!("{base_url_env_name} environment variable is not set"))?;
-
-    let introspection_token = env::var(introspection_token_env_name)
-        .with_context(|| format!("{introspection_token_env_name} environment variable is not set"))?;
+    let base_url = env::required(base_url_env_name)?;
+    let introspection_token = env::required(introspection_token_env_name)?;
 
     ensure!(
         introspection_token.len() >= 32,
