@@ -154,7 +154,7 @@ dotenvy = "0.15.7"
 http = "1.5.0"
 ipnet = "2.12.2"
 kcs-project-pack = { package = "kiki-core-stack-pack", git = "https://github.com/kiki-core-stack/pack-rs.git", rev = "11394565d3d496be898b5be491fb1de824eeaf61", features = ["redis"] }
-kikiutils = { version = "1.0.1", features = ["global-allocator", "logger", "signal", "task"] }
+kikiutils = { version = "1.1.1", features = ["env", "global-allocator", "logger", "signal", "task"] }
 mongodb = { version = "3.10.2", default-features = false, features = ["bson-3", "compat-3-3-0", "rustls-tls"] }
 redis = { version = "1.8.3", features = ["connection-manager", "tokio-comp"] }
 serde = { version = "1.0.229", features = ["derive"] }
