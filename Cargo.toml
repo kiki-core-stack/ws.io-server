@@ -150,13 +150,13 @@ anyhow = "1.0.105"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 cookie = { version = "0.18.3", features = ["percent-encode"] }
 dotenvy = "0.15.7"
-http = "1.5.0"
-ipnet = "2.12.2"
+http = "1.6.0"
+ipnet = "2.12.3"
 kcs-project-pack = { package = "kiki-core-stack-pack", git = "https://github.com/kiki-core-stack/pack-rs.git", rev = "11394565d3d496be898b5be491fb1de824eeaf61", features = ["redis"] }
-kikiutils = { version = "1.1.1", features = ["env", "global-allocator", "logger", "signal", "task"] }
+kikiutils = { version = "1.3.0", features = ["env", "global-allocator", "logger", "signal", "task"] }
 mongodb = { version = "3.10.2", default-features = false, features = ["bson-3", "compat-3-3-0", "rustls-tls"] }
-redis = { version = "1.8.3", features = ["connection-manager", "tokio-comp"] }
-serde = { version = "1.0.229", features = ["derive"] }
+redis = { version = "1.8.4", features = ["connection-manager", "tokio-comp"] }
+serde = { version = "1.0.230", features = ["derive"] }
 subtle = "2.6.1"
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 tracing = "0.1.44"
