@@ -35,8 +35,10 @@ Dockerfile
 .gitlab-ci.yml
 
 # Other
+.eslintcache
 .vscode/
 modify-files-permissions.sh
+node_modules/
 README.md
 tmux-run-dev.sh
 
