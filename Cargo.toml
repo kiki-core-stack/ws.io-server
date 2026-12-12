@@ -367,10 +367,10 @@ debug = "line-tables-only"
 strip = "none"
 
 [profile.release]
-codegen-units = 16
+codegen-units = 1
 debug = false
 incremental = false
-lto = "thin"
+lto = "fat"
 opt-level = 3
 overflow-checks = true
 panic = "unwind"
