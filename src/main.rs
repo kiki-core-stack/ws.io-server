@@ -1,4 +1,7 @@
-use std::time::Duration;
+use std::{
+    sync::LazyLock,
+    time::Duration,
+};
 
 use anyhow::Context;
 use axum::{
@@ -37,6 +40,8 @@ use self::{
 };
 
 // Constants/Statics
+static APP_TASK_MANAGER: LazyLock<TaskManager> = LazyLock::new(TaskManager::new);
+
 #[global_allocator]
 static GLOBAL: GlobalAllocator = GlobalAllocator;
 
@@ -63,8 +68,7 @@ async fn main() -> anyhow::Result<()> {
 
     tracing::info!(component = "server", addr = %listener.local_addr()?, "listening");
 
-    let tasks = TaskManager::new();
-    let server_task = tasks.spawn_critical(async move |token| {
+    let server_task = APP_TASK_MANAGER.spawn_critical(async move |token| {
         let app = Router::new().layer(init_ws_io_and_get_tower_layer());
         // Close ws.io connections before Axum stops accepting new connections.
         let shutdown = async move {
@@ -76,7 +80,7 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // Keep the grace period below the container's stop timeout (10 seconds by default in Docker)
-    tasks
+    APP_TASK_MANAGER
         .shutdown_on_signal_or_exit(Duration::from_secs(5), &logger_guard)
         .await?;
 
