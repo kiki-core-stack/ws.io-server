@@ -639,9 +639,9 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "erased-serde"
-version = "0.4.11"
+version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e59b668157f32d3459d4bd634861a06ffa2503a461ca5f0916b9f0252605e66"
+checksum = "8c54bb9649de9c5a40d6b8cca14d0f3d5e785b4351af73ba52de5e3b98809075"
 dependencies = [
  "serde",
  "serde_core",
@@ -973,9 +973,9 @@ dependencies = [
 
 [[package]]
 name = "hyper-rustls"
-version = "0.27.10"
+version = "0.27.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dfa8e654703247911e29c23fbeaa261834bd9bb74efba2f9acddc37bfb127f53"
+checksum = "9c0534eaceb2efbacd90cfc1e9263d6b58a94340cafa4f0c3f093181ff5826a1"
 dependencies = [
  "http",
  "hyper",
@@ -1267,7 +1267,7 @@ dependencies = [
 [[package]]
 name = "kiki-core-stack-pack"
 version = "0.0.0"
-source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=5ff3de73c89b9fc46493325e7517ae809fadaea1#5ff3de73c89b9fc46493325e7517ae809fadaea1"
+source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=c4bc8f7d339e9137de83a3beda8f6b57d129e1c4#c4bc8f7d339e9137de83a3beda8f6b57d129e1c4"
 dependencies = [
  "anyhow",
  "redis",
@@ -1300,15 +1300,16 @@ dependencies = [
 
 [[package]]
 name = "kikiutils"
-version = "1.3.0"
+version = "1.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "98c0fcc7d552e33970b0faa8e7629890f672087dacb9d344613a61dfbedd87c1"
+checksum = "2f0238853bfd91bcd1f1802f073ad8ab6e682c0a1313f384594c54eb17bddc5b"
 dependencies = [
  "anyhow",
  "foldhash",
  "jiff",
  "memchr",
  "mimalloc",
+ "nu-ansi-term",
  "pathkit",
  "tikv-jemallocator",
  "tokio",
@@ -1703,9 +1704,9 @@ checksum = "03351d0f1c066c114015408dc6a3e101f080fc03ef9d8d799aa58ec760cac5a6"
 
 [[package]]
 name = "pathkit"
-version = "4.1.0"
+version = "5.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "568241905d89ae4d5f8feb62a2a43942d4ff39ba38344bf2cd8939577744971b"
+checksum = "affa8ca326619a3da79dcaa768421a192f400db51303c0318002d7a5a1538a76"
 dependencies = [
  "derive_more",
  "path-absolutize",
@@ -2085,9 +2086,9 @@ dependencies = [
 
 [[package]]
 name = "rustc-hash"
-version = "2.1.4"
+version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
+checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
 
 [[package]]
 name = "rustc_version"
@@ -3204,9 +3205,9 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "wsio-core"
-version = "2.0.1"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb7f29b1cfefceb246a0a7b774d6ea20e2dfd8ada0cfd6956dfc76ac9d34d1f0"
+checksum = "165ef0442885e60de833d71b51699b1605457695dd272b7522e475af5e1530b5"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3230,9 +3231,9 @@ dependencies = [
 
 [[package]]
 name = "wsio-server"
-version = "1.0.3"
+version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4688c19e10104309d55d274290314f8175220f2ac74c768c2901b7bdf8bfae1b"
+checksum = "21a412ce8673793e15f472938bf17f4a0323dbe7945bce48609aeba142a82da1"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3377,9 +3378,9 @@ dependencies = [
 
 [[package]]
 name = "zlib-rs"
-version = "0.6.9"
+version = "0.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac"
+checksum = "7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14"
 
 [[package]]
 name = "zmij"
