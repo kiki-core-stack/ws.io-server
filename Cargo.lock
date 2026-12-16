@@ -240,9 +240,9 @@ dependencies = [
 
 [[package]]
 name = "brotli"
-version = "9.1.5"
+version = "9.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8aa80dae1bf2461007e6b64308edc7c59b1aca84e5b0fc59dc0a22606d897a86"
+checksum = "3f0a0059e8bade81e72d4f7f1c4a13f23b8463f325e2c847b0eb144fd795d8d2"
 dependencies = [
  "alloc-no-stdlib",
  "alloc-stdlib",
@@ -1245,9 +1245,9 @@ dependencies = [
 
 [[package]]
 name = "jobserver"
-version = "0.1.35"
+version = "0.1.36"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+checksum = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"
 dependencies = [
  "getrandom 0.4.4",
  "libc",
@@ -1267,7 +1267,7 @@ dependencies = [
 [[package]]
 name = "kiki-core-stack-pack"
 version = "0.0.0"
-source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=7fc8cbb0d995118dc5f9464f562d64c32284bc27#7fc8cbb0d995118dc5f9464f562d64c32284bc27"
+source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=5008d203243005d4eb17a580042855cdbb71f9d2#5008d203243005d4eb17a580042855cdbb71f9d2"
 dependencies = [
  "anyhow",
  "redis",
