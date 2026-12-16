@@ -1267,7 +1267,7 @@ dependencies = [
 [[package]]
 name = "kiki-core-stack-pack"
 version = "0.0.0"
-source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=c4bc8f7d339e9137de83a3beda8f6b57d129e1c4#c4bc8f7d339e9137de83a3beda8f6b57d129e1c4"
+source = "git+https://github.com/kiki-core-stack/pack-rs.git?rev=d71b304306f1e1f2839e04e24dae95f509f3c251#d71b304306f1e1f2839e04e24dae95f509f3c251"
 dependencies = [
  "anyhow",
  "redis",

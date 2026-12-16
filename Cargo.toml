@@ -150,7 +150,7 @@ cookie = { version = "0.18.4", features = ["percent-encode"] }
 dotenvy = "0.15.7"
 http = "1.6.0"
 ipnet = "2.12.3"
-kcs-project-pack = { package = "kiki-core-stack-pack", git = "https://github.com/kiki-core-stack/pack-rs.git", rev = "c4bc8f7d339e9137de83a3beda8f6b57d129e1c4", features = ["redis"] }
+kcs-project-pack = { package = "kiki-core-stack-pack", git = "https://github.com/kiki-core-stack/pack-rs.git", rev = "d71b304306f1e1f2839e04e24dae95f509f3c251", features = ["redis"] }
 kikiutils = { version = "1.4.1", features = ["env", "global-allocator", "logger", "signal", "task"] }
 mongodb = { version = "3.11.0", default-features = false, features = ["bson-3", "compat-3-3-0", "rustls-tls"] }
 redis = { version = "1.8.5", features = ["connection-manager", "tokio-comp"] }
