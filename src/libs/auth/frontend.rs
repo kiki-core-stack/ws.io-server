@@ -136,7 +136,6 @@ pub(crate) async fn handle_auth_sessions_revoked(
     Ok(())
 }
 
-/// For namespaces that only accept logged-in connections.
 pub(crate) async fn require_authenticated_frontend_connection(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
@@ -178,7 +177,8 @@ pub(crate) fn start_authenticated_frontend_session(
 }
 
 /// Revocations pushed by the backends only make the disconnect immediate; this
-/// is what guarantees a connection never outlives its session.
+/// check catches sessions that ended without a push (missed push, expiry).
+/// Backend errors keep the connection open until a later check rejects it.
 fn start_frontend_session_revalidation(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
