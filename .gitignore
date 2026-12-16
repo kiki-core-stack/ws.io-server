@@ -78,7 +78,7 @@ repomix-output.*
 
 # Test-related files
 coverage/
-lcov.info
+codecov.json
 
 ### Custom ###
 
