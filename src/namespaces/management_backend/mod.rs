@@ -25,7 +25,6 @@ pub(crate) static MANAGEMENT_BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyL
     WS_IO_SERVER
         .new_namespace_builder("/management-backend")
         .on_connect(on_connect)
-        .on_ready(on_ready)
         .with_init_response(|connection, auth_key| {
             authorize_service_connection(connection, auth_key, InternalService::ManagementBackend)
         })
@@ -43,9 +42,5 @@ async fn on_connect(connection: Arc<WsIoServerConnection>) -> anyhow::Result<()>
         handle_auth_sessions_revoked,
     );
 
-    Ok(())
-}
-
-async fn on_ready(_: Arc<WsIoServerConnection>) -> anyhow::Result<()> {
     Ok(())
 }
