@@ -33,6 +33,7 @@ use self::{
         realm::init_auth_origins,
         service::init_service_auth_keys,
     },
+    utils::http::init_trusted_proxies,
     ws_io::{
         WS_IO_SERVER,
         init_ws_io_and_get_tower_layer,
@@ -58,6 +59,7 @@ async fn main() -> anyhow::Result<()> {
 
     init_auth_origins();
     init_service_auth_keys();
+    init_trusted_proxies();
     init_clients().await?;
 
     let host = env::required("SERVER_HOST")?;

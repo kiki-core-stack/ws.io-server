@@ -47,19 +47,33 @@ pub(crate) fn extract_host_cookie_from_request_headers(headers: &HeaderMap, cook
 
 /// Resolves the client IP like the backends' `getClientIp`: each trusted hop is
 /// replaced by the next `X-Forwarded-For` entry from the right, and the first
-/// untrusted address is the client. The connection peer is not available here,
-/// so the proxy connecting to this service (the gateway) is always trusted.
+/// untrusted address is the client. Repeated header lines form one list, as
+/// the backends' `Headers.get` joins them. The connection peer is not available
+/// here, so the proxy connecting to this service (the gateway) is always trusted.
 pub(crate) fn extract_client_ip_from_request_headers(headers: &HeaderMap) -> Option<IpAddr> {
-    let forwarded_for = headers.get("x-forwarded-for")?.to_str().ok()?;
     let mut client_ip = None;
-    for entry in forwarded_for.rsplit(',') {
-        let Ok(ip) = entry.trim().parse::<IpAddr>() else { break };
-        let ip = ip.to_canonical();
-        client_ip = Some(ip);
-        if !TRUSTED_PROXIES.iter().any(|subnet| subnet.contains(&ip)) {
-            break;
+    for value in headers.get_all("x-forwarded-for").iter().rev() {
+        // Entries are decoded one at a time, so a non-ASCII entry left of the client does not hide it.
+        for entry in value.as_bytes().rsplit(|&byte| byte == b',') {
+            let Some(ip) = str::from_utf8(entry)
+                .ok()
+                .and_then(|entry| entry.trim().parse::<IpAddr>().ok())
+            else {
+                return client_ip;
+            };
+
+            let ip = ip.to_canonical();
+            client_ip = Some(ip);
+            if !TRUSTED_PROXIES.iter().any(|subnet| subnet.contains(&ip)) {
+                return client_ip;
+            }
         }
     }
 
     client_ip
+}
+
+/// Parses the trusted proxies, so that an invalid entry fails at startup.
+pub(crate) fn init_trusted_proxies() {
+    LazyLock::force(&TRUSTED_PROXIES);
 }
