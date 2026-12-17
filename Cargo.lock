@@ -1300,9 +1300,9 @@ dependencies = [
 
 [[package]]
 name = "kikiutils"
-version = "1.4.1"
+version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f0238853bfd91bcd1f1802f073ad8ab6e682c0a1313f384594c54eb17bddc5b"
+checksum = "7ed28866b4d84408bc8aa4b581bb6dc3d79c91a549f42bcb7e93bd541986ef7e"
 dependencies = [
  "anyhow",
  "foldhash",
@@ -1704,9 +1704,9 @@ checksum = "03351d0f1c066c114015408dc6a3e101f080fc03ef9d8d799aa58ec760cac5a6"
 
 [[package]]
 name = "pathkit"
-version = "5.0.0"
+version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "affa8ca326619a3da79dcaa768421a192f400db51303c0318002d7a5a1538a76"
+checksum = "6f836b8769461467200a11678f4c7f00b361e54404daf0b2d2900a0ad699f28b"
 dependencies = [
  "derive_more",
  "path-absolutize",
@@ -2683,9 +2683,9 @@ dependencies = [
 
 [[package]]
 name = "toml_edit"
-version = "0.25.21+spec-1.1.0"
+version = "0.25.22+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
+checksum = "6b9e2f174230a9e221833335599d494f42b5888d57ba05bad4ea1eea52708a79"
 dependencies = [
  "indexmap",
  "toml_datetime",
@@ -3205,9 +3205,9 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "wsio-core"
-version = "2.0.2"
+version = "2.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "165ef0442885e60de833d71b51699b1605457695dd272b7522e475af5e1530b5"
+checksum = "23806d73fbfcb12008810c7a39091822482428d3f474699afda0e88b2abf98ea"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3231,9 +3231,9 @@ dependencies = [
 
 [[package]]
 name = "wsio-server"
-version = "1.0.4"
+version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21a412ce8673793e15f472938bf17f4a0323dbe7945bce48609aeba142a82da1"
+checksum = "2d382d41326a6aed062c1f161f57fcf8f7aa92bf520dd9a1a17373227eae066f"
 dependencies = [
  "anyhow",
  "bytes",
