@@ -9,9 +9,9 @@ use wsio_server::{
 };
 
 use crate::{
-    libs::auth::service::{
-        InternalService,
-        authorize_service_connection,
+    libs::{
+        self,
+        auth::service::InternalService,
     },
     ws_io::WS_IO_SERVER,
 };
@@ -22,7 +22,7 @@ pub(crate) static OPS_WORKERS_TS: LazyLock<Arc<WsIoServerNamespace>> = LazyLock:
         .new_namespace_builder("/ops-workers-ts")
         .on_connect(on_connect)
         .with_init_response(|connection, auth_key| {
-            authorize_service_connection(connection, auth_key, InternalService::OpsWorkersTs)
+            libs::auth::service::authorize_connection(connection, auth_key, InternalService::OpsWorkersTs)
         })
         .register()
         .expect("failed to register the /ops-workers-ts namespace")

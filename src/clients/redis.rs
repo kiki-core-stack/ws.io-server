@@ -15,14 +15,14 @@ static REDIS_CONNECTION_MANAGER: OnceLock<ConnectionManager> = OnceLock::new();
 
 // Functions
 #[expect(dead_code, reason = "base infrastructure for downstream services")]
-pub(crate) fn get_redis() -> anyhow::Result<ConnectionManager> {
+pub(crate) fn get_connection() -> anyhow::Result<ConnectionManager> {
     REDIS_CONNECTION_MANAGER
         .get()
         .ok_or_else(|| anyhow!("redis connection manager is not initialized"))
         .cloned()
 }
 
-pub(crate) async fn init_redis() -> anyhow::Result<()> {
+pub(crate) async fn init() -> anyhow::Result<()> {
     let url = env::required("REDIS_URL")?;
     let redis_client = Client::open(url).context("failed to create redis client")?;
     let connection_manager = redis_client

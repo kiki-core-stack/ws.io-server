@@ -24,7 +24,7 @@ use crate::{
 };
 
 // Constants/Statics
-static ADMIN_AUTH_ORIGIN: LazyLock<String> = LazyLock::new(|| load_auth_origin("ADMIN_AUTH_ORIGIN"));
+static ADMIN_AUTH_ORIGIN: LazyLock<String> = LazyLock::new(|| load_origin("ADMIN_AUTH_ORIGIN"));
 
 // Enums
 
@@ -97,17 +97,17 @@ pub(super) struct ValidatedAuthSession {
 // Functions
 
 /// Loads the origin of every realm, so that a missing one fails at startup.
-pub(crate) fn init_auth_origins() {
+pub(crate) fn init_origins() {
     LazyLock::force(&ADMIN_AUTH_ORIGIN);
 }
 
-fn load_auth_origin(env_name: &str) -> String {
+fn load_origin(env_name: &str) -> String {
     env::required(env_name).unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// `None` means the backend rejected the session (any 4xx); other failures are
 /// errors and say nothing about the session.
-pub(super) async fn validate_auth_session(
+pub(super) async fn validate_session(
     realm: AuthRealm,
     token: &str,
     ip: &str,

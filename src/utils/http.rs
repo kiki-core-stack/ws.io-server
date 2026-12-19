@@ -37,7 +37,7 @@ static TRUSTED_PROXIES: LazyLock<Vec<IpNet>> = LazyLock::new(|| {
 });
 
 // Functions
-pub(crate) fn extract_host_cookie_from_request_headers(headers: &HeaderMap, cookie_name: &str) -> Option<String> {
+pub(crate) fn extract_host_cookie(headers: &HeaderMap, cookie_name: &str) -> Option<String> {
     let cookie_str = headers.get("cookie")?.to_str().ok()?;
     Cookie::split_parse_encoded(cookie_str)
         .filter_map(anyhow::Result::ok)
@@ -50,7 +50,7 @@ pub(crate) fn extract_host_cookie_from_request_headers(headers: &HeaderMap, cook
 /// untrusted address is the client. Repeated header lines form one list, as
 /// the backends' `Headers.get` joins them. The connection peer is not available
 /// here, so the proxy connecting to this service (the gateway) is always trusted.
-pub(crate) fn extract_client_ip_from_request_headers(headers: &HeaderMap) -> Option<IpAddr> {
+pub(crate) fn extract_client_ip(headers: &HeaderMap) -> Option<IpAddr> {
     let mut client_ip = None;
     for value in headers.get_all("x-forwarded-for").iter().rev() {
         // Entries are decoded one at a time, so a non-ASCII entry left of the client does not hide it.

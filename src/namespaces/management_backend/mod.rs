@@ -10,12 +10,9 @@ use wsio_server::{
 };
 
 use crate::{
-    libs::auth::{
-        frontend::handle_auth_sessions_revoked,
-        service::{
-            InternalService,
-            authorize_service_connection,
-        },
+    libs::{
+        self,
+        auth::service::InternalService,
     },
     ws_io::WS_IO_SERVER,
 };
@@ -26,7 +23,7 @@ pub(crate) static MANAGEMENT_BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyL
         .new_namespace_builder("/management-backend")
         .on_connect(on_connect)
         .with_init_response(|connection, auth_key| {
-            authorize_service_connection(connection, auth_key, InternalService::ManagementBackend)
+            libs::auth::service::authorize_connection(connection, auth_key, InternalService::ManagementBackend)
         })
         .register()
         .expect("failed to register the /management-backend namespace")
@@ -39,7 +36,7 @@ async fn on_connect(connection: Arc<WsIoServerConnection>) -> anyhow::Result<()>
     // Register events
     connection.on(
         ws_io_event_names::to_server::AUTH_SESSIONS_REVOKED,
-        handle_auth_sessions_revoked,
+        libs::auth::frontend::handle_sessions_revoked,
     );
 
     Ok(())

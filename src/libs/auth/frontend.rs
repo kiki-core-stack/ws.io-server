@@ -16,13 +16,10 @@ use wsio_server::{
 };
 
 use super::realm::{
+    self,
     AuthRealm,
-    validate_auth_session,
 };
-use crate::utils::http::{
-    extract_client_ip_from_request_headers,
-    extract_host_cookie_from_request_headers,
-};
+use crate::utils;
 
 // Constants/Statics
 const SESSION_REVALIDATION_INTERVAL: Duration = Duration::from_mins(5);
@@ -46,7 +43,7 @@ pub(crate) struct AuthenticatedFrontendSession {
 /// requests does not cover, so the `Origin` is checked here. `None` means the
 /// connection carries no session cookie; whether guests are allowed is up to
 /// the namespace.
-pub(crate) async fn authenticate_frontend_connection(
+pub(crate) async fn authenticate_connection(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
 ) -> anyhow::Result<Option<AuthenticatedFrontendSession>> {
@@ -60,16 +57,16 @@ pub(crate) async fn authenticate_frontend_connection(
         bail!("origin is not allowed");
     }
 
-    let Some(token) = extract_host_cookie_from_request_headers(connection.headers(), realm.cookie_name()) else {
+    let Some(token) = utils::http::extract_host_cookie(connection.headers(), realm.cookie_name()) else {
         return Ok(None);
     };
 
-    let Some(client_ip) = extract_client_ip_from_request_headers(connection.headers()) else {
+    let Some(client_ip) = utils::http::extract_client_ip(connection.headers()) else {
         connection.disconnect().await;
         bail!("client IP is missing");
     };
 
-    let session = match validate_auth_session(realm, &token, &client_ip.to_string()).await {
+    let session = match realm::validate_session(realm, &token, &client_ip.to_string()).await {
         Ok(Some(session)) => session,
         Ok(None) => {
             connection.disconnect().await;
@@ -98,15 +95,13 @@ pub(crate) async fn authenticate_frontend_connection(
     }))
 }
 
-pub(crate) fn extract_authenticated_frontend_session_from_connection(
-    connection: &Arc<WsIoServerConnection>,
-) -> Option<Arc<AuthenticatedFrontendSession>> {
+pub(crate) fn extract_session(connection: &Arc<WsIoServerConnection>) -> Option<Arc<AuthenticatedFrontendSession>> {
     connection.extensions().get::<AuthenticatedFrontendSession>()
 }
 
 /// A device whose session was just replaced (e.g. by logging in again) is
 /// notified as well, as its previous session is among the revoked ones.
-pub(crate) async fn handle_auth_sessions_revoked(
+pub(crate) async fn handle_sessions_revoked(
     _: Arc<WsIoServerConnection>,
     data: Arc<AuthSessionsRevokedData>,
 ) -> anyhow::Result<()> {
@@ -136,11 +131,11 @@ pub(crate) async fn handle_auth_sessions_revoked(
     Ok(())
 }
 
-pub(crate) async fn require_authenticated_frontend_connection(
+pub(crate) async fn require_authenticated_connection(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
 ) -> anyhow::Result<()> {
-    let Some(session) = authenticate_frontend_connection(connection, realm).await? else {
+    let Some(session) = authenticate_connection(connection, realm).await? else {
         connection.disconnect().await;
         bail!("unauthorized");
     };
@@ -151,13 +146,8 @@ pub(crate) async fn require_authenticated_frontend_connection(
 
 /// Joins the rooms of the session stored by the middleware and keeps
 /// revalidating it while the connection stays open.
-pub(crate) fn start_authenticated_frontend_session(
-    connection: &Arc<WsIoServerConnection>,
-    realm: AuthRealm,
-) -> anyhow::Result<()> {
-    let session = extract_authenticated_frontend_session_from_connection(connection)
-        .context("auth session extension is missing")?;
-
+pub(crate) fn start_session(connection: &Arc<WsIoServerConnection>, realm: AuthRealm) -> anyhow::Result<()> {
+    let session = extract_session(connection).context("auth session extension is missing")?;
     tracing::debug!(
         component = "auth",
         realm = realm.as_str(),
@@ -167,7 +157,7 @@ pub(crate) fn start_authenticated_frontend_session(
         "connected"
     );
 
-    start_frontend_session_revalidation(connection, realm, &session);
+    start_session_revalidation(connection, realm, &session);
     connection.join([
         format!("{}:{}", realm.as_str(), session.principal_id),
         format!("authSession:{}", session.session_id),
@@ -179,7 +169,7 @@ pub(crate) fn start_authenticated_frontend_session(
 /// Revocations pushed by the backends only make the disconnect immediate; this
 /// check catches sessions that ended without a push (missed push, expiry).
 /// Backend errors keep the connection open until a later check rejects it.
-fn start_frontend_session_revalidation(
+fn start_session_revalidation(
     connection: &Arc<WsIoServerConnection>,
     realm: AuthRealm,
     session: &Arc<AuthenticatedFrontendSession>,
@@ -189,7 +179,7 @@ fn start_frontend_session_revalidation(
     connection.spawn_task(async move {
         loop {
             sleep(SESSION_REVALIDATION_INTERVAL).await;
-            match validate_auth_session(realm, &session.token, &session.client_ip).await {
+            match realm::validate_session(realm, &session.token, &session.client_ip).await {
                 Ok(Some(validated_session)) if validated_session.session_id == session.session_id => {},
                 Ok(_) => {
                     let _ = connection_clone

@@ -16,7 +16,7 @@ use kikiutils::env;
 pub(crate) static MANAGEMENT_BACKEND_API_CLIENT: OnceLock<ApiClient> = OnceLock::new();
 
 // Functions
-fn create_api_client(base_url_env_name: &str, introspection_token_env_name: &str) -> anyhow::Result<ApiClient> {
+fn create_client(base_url_env_name: &str, introspection_token_env_name: &str) -> anyhow::Result<ApiClient> {
     let base_url = env::required(base_url_env_name)?;
     let introspection_token = env::required(introspection_token_env_name)?;
 
@@ -35,9 +35,9 @@ fn create_api_client(base_url_env_name: &str, introspection_token_env_name: &str
     ApiClient::with_default_headers(&base_url, default_headers)
 }
 
-pub(crate) fn init_apis() -> anyhow::Result<()> {
+pub(crate) fn init() -> anyhow::Result<()> {
     MANAGEMENT_BACKEND_API_CLIENT
-        .set(create_api_client(
+        .set(create_client(
             "MANAGEMENT_BACKEND_API_BASE_URL",
             "MANAGEMENT_BACKEND_API_INTROSPECTION_TOKEN",
         )?)

@@ -9,9 +9,9 @@ use wsio_server::{
 };
 
 use crate::{
-    libs::auth::service::{
-        InternalService,
-        authorize_service_connection,
+    libs::{
+        self,
+        auth::service::InternalService,
     },
     ws_io::WS_IO_SERVER,
 };
@@ -22,7 +22,7 @@ pub(crate) static BACKEND: LazyLock<Arc<WsIoServerNamespace>> = LazyLock::new(||
         .new_namespace_builder("/backend")
         .on_connect(on_connect)
         .with_init_response(|connection, auth_key| {
-            authorize_service_connection(connection, auth_key, InternalService::Backend)
+            libs::auth::service::authorize_connection(connection, auth_key, InternalService::Backend)
         })
         .register()
         .expect("failed to register the /backend namespace")

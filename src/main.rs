@@ -27,18 +27,7 @@ mod namespaces;
 mod utils;
 mod ws_io;
 
-use self::{
-    clients::init_clients,
-    libs::auth::{
-        realm::init_auth_origins,
-        service::init_service_auth_keys,
-    },
-    utils::http::init_trusted_proxies,
-    ws_io::{
-        WS_IO_SERVER,
-        init_ws_io_and_get_tower_layer,
-    },
-};
+use self::ws_io::WS_IO_SERVER;
 
 // Constants/Statics
 static APP_TASK_MANAGER: LazyLock<TaskManager> = LazyLock::new(TaskManager::new);
@@ -57,10 +46,10 @@ async fn main() -> anyhow::Result<()> {
     let logger_guard = init_logger(LoggerInitOptions::from_env()?).context("failed to initialize logger")?;
     tracing::info!(component = "env", "loaded");
 
-    init_auth_origins();
-    init_service_auth_keys();
-    init_trusted_proxies();
-    init_clients().await?;
+    libs::auth::realm::init_origins();
+    libs::auth::service::init_auth_keys();
+    utils::http::init_trusted_proxies();
+    clients::init().await?;
 
     let host = env::required("SERVER_HOST")?;
     let port: u16 = env::required_parse("SERVER_PORT")?;
@@ -71,7 +60,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(component = "server", addr = %listener.local_addr()?, "listening");
 
     let server_task = APP_TASK_MANAGER.spawn_critical(async move |token| {
-        let app = Router::new().layer(init_ws_io_and_get_tower_layer());
+        let app = Router::new().layer(ws_io::init_and_get_tower_layer());
         // Close ws.io connections before Axum stops accepting new connections.
         let shutdown = async move {
             token.cancelled().await;

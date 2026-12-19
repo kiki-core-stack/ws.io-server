@@ -19,7 +19,7 @@ pub(crate) fn get_db() -> anyhow::Result<&'static Database> {
     DB.get().ok_or_else(|| anyhow!("mongodb database is not initialized"))
 }
 
-pub(crate) async fn init_mongodb() -> anyhow::Result<()> {
+pub(crate) async fn init() -> anyhow::Result<()> {
     let uri = env::required("MONGODB_URI")?;
     let client = Client::with_uri_str(uri)
         .await

@@ -12,7 +12,7 @@ pub(crate) static WS_IO_SERVER: LazyLock<WsIoServer> =
     LazyLock::new(|| WsIoServer::builder().build().expect("failed to build the ws.io server"));
 
 // Functions
-pub(crate) fn init_ws_io_and_get_tower_layer() -> WsIoServerLayer {
+pub(crate) fn init_and_get_tower_layer() -> WsIoServerLayer {
     namespaces::ADMIN_FRONTEND.path();
     namespaces::BACKEND.path();
     namespaces::MANAGEMENT_BACKEND.path();

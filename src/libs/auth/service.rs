@@ -48,7 +48,7 @@ impl InternalService {
 }
 
 // Functions
-pub(crate) async fn authorize_service_connection(
+pub(crate) async fn authorize_connection(
     connection: Arc<WsIoServerConnection>,
     auth_key: Option<String>,
     service: InternalService,
@@ -62,7 +62,7 @@ pub(crate) async fn authorize_service_connection(
 }
 
 /// Loads every auth key, so that a missing one fails at startup.
-pub(crate) fn init_service_auth_keys() {
+pub(crate) fn init_auth_keys() {
     LazyLock::force(&BACKEND_AUTH_KEY);
     LazyLock::force(&MANAGEMENT_BACKEND_AUTH_KEY);
     LazyLock::force(&OPS_WORKERS_TS_AUTH_KEY);
