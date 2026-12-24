@@ -70,7 +70,7 @@ async fn main() -> anyhow::Result<()> {
         serve(listener, app).with_graceful_shutdown(shutdown).await
     });
 
-    // Keep the grace period below the container's stop timeout (10 seconds by default in Docker)
+    // Keep the grace period below the container's stop timeout (`stop_grace_period` in main's common.compose.yaml)
     APP_TASK_MANAGER
         .shutdown_on_signal_or_exit(Duration::from_secs(5), &logger_guard)
         .await?;
