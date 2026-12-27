@@ -29,9 +29,9 @@ static ADMIN_AUTH_ORIGIN: LazyLock<String> = LazyLock::new(|| load_origin("ADMIN
 // Enums
 
 /// Names match the auth realms defined by the backends.
-#[derive(Debug, Clone, Copy, Deserialize, strum::IntoStaticStr)]
+#[derive(Debug, Clone, Copy, Deserialize, strum::Display)]
 #[serde(rename_all = "kebab-case")]
-#[strum(const_into_str, serialize_all = "kebab-case")]
+#[strum(serialize_all = "kebab-case")]
 pub(crate) enum AuthRealm {
     Admin,
 }
@@ -53,10 +53,6 @@ impl AuthRealm {
         match self {
             Self::Admin => &ADMIN_AUTH_ORIGIN,
         }
-    }
-
-    pub(crate) const fn as_str(self) -> &'static str {
-        self.into_str()
     }
 
     /// Name of the session cookie, without its `__Host-` prefix.
@@ -114,7 +110,7 @@ pub(super) async fn validate_session(
     match realm
         .api_client()?
         .post(
-            &format!("/api/internal/ws-io/auth/{}/validate", realm.as_str()),
+            &format!("/api/internal/ws-io/auth/{realm}/validate"),
             Some(&AuthSessionValidationRequest { ip, token }),
         )
         .await

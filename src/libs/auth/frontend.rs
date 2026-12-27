@@ -75,7 +75,7 @@ pub(crate) async fn authenticate_connection(
             // wsio-server does not log middleware errors, so the reason is recorded here.
             tracing::warn!(
                 component = "auth",
-                realm = realm.as_str(),
+                realm = %realm,
                 connection_id = %connection.id(),
                 error = format!("{error:#}"),
                 "failed to validate auth session"
@@ -119,7 +119,7 @@ pub(crate) async fn handle_sessions_revoked(
         tracing::warn!(
             component = "auth",
             event = "auth_sessions_revoked",
-            realm = realm.as_str(),
+            realm = %realm,
             principal_id = %principal_id,
             error = %error,
             "failed to emit force logout event"
@@ -149,7 +149,7 @@ pub(crate) fn start_session(connection: &Arc<WsIoServerConnection>, realm: AuthR
     let session = extract_session(connection).context("auth session extension is missing")?;
     tracing::debug!(
         component = "auth",
-        realm = realm.as_str(),
+        realm = %realm,
         connection_id = %connection.id(),
         principal_id = %session.principal_id,
         session_id = %session.session_id,
@@ -158,7 +158,7 @@ pub(crate) fn start_session(connection: &Arc<WsIoServerConnection>, realm: AuthR
 
     start_session_revalidation(connection, realm, &session);
     connection.join([
-        format!("{}:{}", realm.as_str(), session.principal_id),
+        format!("{realm}:{}", session.principal_id),
         format!("authSession:{}", session.session_id),
     ]);
 
@@ -191,7 +191,7 @@ fn start_session_revalidation(
                 Err(error) => {
                     tracing::warn!(
                         component = "auth",
-                        realm = realm.as_str(),
+                        realm = %realm,
                         connection_id = %connection_clone.id(),
                         error = format!("{error:#}"),
                         "failed to revalidate auth session"
