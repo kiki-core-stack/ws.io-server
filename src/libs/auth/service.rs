@@ -17,7 +17,8 @@ static SERVICES_BACKEND_AUTH_KEY: LazyLock<String> = LazyLock::new(|| load_auth_
 // Enums
 
 /// Backend services connecting with their own auth key.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, strum::Display)]
+#[strum(serialize_all = "kebab-case")]
 pub(crate) enum InternalService {
     Backend,
     ManagementBackend,
@@ -35,16 +36,6 @@ impl InternalService {
             Self::ServicesBackend => &SERVICES_BACKEND_AUTH_KEY,
         }
     }
-
-    // Public methods
-    pub(crate) const fn as_str(self) -> &'static str {
-        match self {
-            Self::Backend => "backend",
-            Self::ManagementBackend => "management-backend",
-            Self::OpsWorkersTs => "ops-workers-ts",
-            Self::ServicesBackend => "services-backend",
-        }
-    }
 }
 
 // Functions
@@ -58,7 +49,7 @@ pub(crate) async fn authorize_connection(
     }
 
     connection.disconnect().await;
-    bail!("{} authorization failed", service.as_str());
+    bail!("{service} authorization failed");
 }
 
 /// Loads every auth key, so that a missing one fails at startup.

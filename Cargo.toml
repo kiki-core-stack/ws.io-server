@@ -156,6 +156,7 @@ kikiutils = { version = "1.6.0", features = ["env", "global-allocator", "logger"
 mongodb = { version = "3.11.0", default-features = false, features = ["bson-3", "compat-3-3-0", "rustls-tls"] }
 redis = { version = "1.8.5", features = ["connection-manager", "tokio-comp"] }
 serde = { version = "1.0.230", features = ["derive"] }
+strum = { version = "0.28.0", features = ["derive"] }
 subtle = "2.6.1"
 tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
 tracing = "0.1.45"

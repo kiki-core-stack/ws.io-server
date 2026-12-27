@@ -9,7 +9,6 @@ use anyhow::{
 };
 use mongodb::bson::oid::ObjectId;
 use serde::Deserialize;
-use tokio::time::sleep;
 use wsio_server::{
     connection::WsIoServerConnection,
     core::traits::task::spawner::TaskSpawner,
@@ -178,7 +177,7 @@ fn start_session_revalidation(
     let session = Arc::clone(session);
     connection.spawn_task(async move {
         loop {
-            sleep(SESSION_REVALIDATION_INTERVAL).await;
+            tokio::time::sleep(SESSION_REVALIDATION_INTERVAL).await;
             match realm::validate_session(realm, &session.token, &session.client_ip).await {
                 Ok(Some(validated_session)) if validated_session.session_id == session.session_id => {},
                 Ok(_) => {
