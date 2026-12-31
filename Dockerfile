@@ -11,7 +11,7 @@ WORKDIR /app
 
 ## Pre-install toolchain using rust-toolchain.toml
 COPY ./rust-toolchain.toml ./
-RUN rustup show
+RUN rustup toolchain install
 
 ## Copy Cargo configuration and dependency manifests for caching
 COPY ./.cargo ./.cargo
