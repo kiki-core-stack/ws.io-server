@@ -30,8 +30,8 @@ static ADMIN_AUTH_ORIGIN: LazyLock<String> = LazyLock::new(|| load_origin("ADMIN
 
 /// Names match the auth realms defined by the backends.
 #[derive(Debug, Clone, Copy, Deserialize, strum::Display)]
-#[serde(rename_all = "kebab-case")]
-#[strum(serialize_all = "kebab-case")]
+#[serde(rename_all = "camelCase")]
+#[strum(serialize_all = "camelCase")]
 pub(crate) enum AuthRealm {
     Admin,
 }
